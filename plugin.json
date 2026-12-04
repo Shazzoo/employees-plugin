@@ -5,5 +5,25 @@
   "description": "Manage employees and place an employee directory block on a page.",
   "author": "Shazzoo",
   "provider": "Shazzoo\\Employees\\EmployeesServiceProvider",
-  "class": "Shazzoo\\Employees\\Plugin"
+  "class": "Shazzoo\\Employees\\Plugin",
+  "api_resources": [
+    {
+      "key": "employees",
+      "label": "Employees",
+      "model": "Shazzoo\\Employees\\Models\\Employee",
+      "order_by": "sort_order",
+      "fields": [
+        { "name": "locale", "type": "text" },
+        { "name": "translation_key", "type": "text" },
+        { "name": "image_id", "type": "media", "required": true },
+        { "name": "name", "type": "text", "required": true },
+        { "name": "role", "type": "text", "required": true },
+        { "name": "email", "type": "text" },
+        { "name": "phone", "type": "text" },
+        { "name": "linkedin_url", "type": "text" },
+        { "name": "skills", "type": "tags" },
+        { "name": "sort_order", "type": "number" }
+      ]
+    }
+  ]
 }
