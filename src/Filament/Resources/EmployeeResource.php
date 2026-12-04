@@ -46,8 +46,18 @@ final class EmployeeResource extends Resource
             TextInput::make('role')
                 ->required()
                 ->maxLength(255),
+            TextInput::make('email')
+                ->email()
+                ->maxLength(255),
+            TextInput::make('phone')
+                ->tel()
+                ->maxLength(255),
+            TextInput::make('linkedin_url')
+                ->label('LinkedIn URL')
+                ->url()
+                ->maxLength(255)
+                ->columnSpanFull(),
             TagsInput::make('skills')
-                ->required()
                 ->separator(',')
                 ->columnSpanFull(),
         ]);

@@ -25,6 +25,9 @@ final class Employee extends Model
         'image_id',
         'name',
         'role',
+        'email',
+        'phone',
+        'linkedin_url',
         'skills',
         'sort_order',
     ];

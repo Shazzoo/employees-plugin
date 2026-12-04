@@ -48,6 +48,20 @@
                             <p class="mt-0.5 text-[14px] text-body">{{ $employee->role }}</p>
                         </div>
 
+                        @if (filled($employee->email) || filled($employee->phone) || filled($employee->linkedin_url))
+                            <p class="mt-2 flex flex-wrap justify-center gap-x-3 text-[13px]">
+                                @if (filled($employee->email))
+                                    <a href="mailto:{{ $employee->email }}" class="underline">E-mail</a>
+                                @endif
+                                @if (filled($employee->phone))
+                                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $employee->phone) }}" class="underline">{{ $employee->phone }}</a>
+                                @endif
+                                @if (filled($employee->linkedin_url))
+                                    <a href="{{ $employee->linkedin_url }}" target="_blank" rel="noopener" class="underline">LinkedIn</a>
+                                @endif
+                            </p>
+                        @endif
+
                         @if (filled($employee->skills))
                             <p class="cs-spec mt-3">{{ implode(' · ', $employee->skills) }}</p>
                         @endif
