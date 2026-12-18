@@ -2,7 +2,17 @@
 
 namespace Shazzoo\Employees;
 
+use Filament\Actions\Action;
+use Filament\Support\Facades\FilamentIcon;
+use Filament\Support\Facades\FilamentView;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\View\TablesIconAlias;
+use Filament\Tables\View\TablesRenderHook;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Shazzoo\Employees\Filament\Resources\EmployeeResource\Pages\ListEmployees;
 
 final class EmployeesServiceProvider extends ServiceProvider
 {
@@ -17,5 +27,85 @@ final class EmployeesServiceProvider extends ServiceProvider
             $basePath.'/resources/views' => resource_path('views/vendor/employees'),
         ], 'employees-views');
 
+        $this->moveReorderTriggerNextToFilters();
+        $this->styleReorderHandles();
+        $this->addDoneButtonBelowTable();
+    }
+
+    /**
+     * Puts the reorder button to the right of the filter button instead of on
+     * the left of the toolbar. The table hides the default button with
+     * display: none, so the button gets its attributes reset here.
+     */
+    private function moveReorderTriggerNextToFilters(): void
+    {
+        FilamentView::registerRenderHook(
+            TablesRenderHook::TOOLBAR_COLUMN_MANAGER_TRIGGER_AFTER,
+            function (): string {
+                $livewire = Livewire::current();
+                $table = $livewire->getTable();
+
+                return $table->isReorderable()
+                    ? $table->getReorderRecordsTriggerAction($livewire->isTableReordering())->extraAttributes(['class' => 'fi-force-enabled'])->toHtml()
+                    : '';
+            },
+            scopes: ListEmployees::class,
+        );
+    }
+
+    /**
+     * Shows a grip icon with a hand cursor on the drag handles while
+     * reordering. Only on this list page; other tables keep Filament's icon.
+     */
+    private function styleReorderHandles(): void
+    {
+        FilamentView::registerRenderHook(
+            TablesRenderHook::TOOLBAR_START,
+            function (): string {
+                FilamentIcon::register([
+                    TablesIconAlias::REORDER_HANDLE => new HtmlString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 1.25rem; height: 1.25rem" aria-hidden="true"><circle cx="9" cy="5" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="5" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="15" cy="19" r="1.5"/></svg>'),
+                ]);
+
+                return '';
+            },
+            scopes: ListEmployees::class,
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::STYLES_AFTER,
+            fn (): string => '<style>'
+                .'.fi-ta-reorder-handle.fi-icon-btn { cursor: grab; } .fi-ta-reorder-handle.fi-icon-btn:active { cursor: grabbing; }'
+                .'.fi-ta-reorder-indicator { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }'
+                .'</style>',
+            scopes: ListEmployees::class,
+        );
+    }
+
+    /**
+     * A "done" button below the table, like on an edit page, while reordering. Every drag is
+     * already saved; the button closes reorder mode.
+     */
+    private function addDoneButtonBelowTable(): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_AFTER,
+            function (): string {
+                $livewire = Livewire::current();
+
+                if (! $livewire->isTableReordering()) {
+                    return '';
+                }
+
+                $button = Action::make('finishReordering')
+                    ->label(__('Klaar'))
+                    ->icon(Heroicon::Check)
+                    ->action('toggleTableReordering')
+                    ->table($livewire->getTable())
+                    ->extraAttributes(['class' => 'fi-force-enabled']);
+
+                return '<div>'.$button->toHtml().'</div>';
+            },
+            scopes: ListEmployees::class,
+        );
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Shazzoo\Employees\Filament\Resources;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -68,6 +69,11 @@ final class EmployeeResource extends Resource
         return $table
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
+            ->filtersTriggerAction(fn (Action $action): Action => $action->tooltip($action->getLabel()))
+            ->reorderRecordsTriggerAction(fn (Action $action, Table $table, bool $isReordering): Action => $action
+                ->label($isReordering ? __('Klaar') : $action->getLabel())
+                ->tooltip($isReordering ? __('Klaar') : $action->getLabel())
+                ->extraAttributes($table->isFilterable() ? ['style' => 'display: none'] : []))
             ->columns([
                 TextColumn::make('name')->searchable()->sortable(),
                 LocaleFields::column(),
